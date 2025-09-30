@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spiritual Wellness App</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* --- Mobile Mockup Styles --- */
+        body {
+            background-color: #e5e7eb; /* Light gray background to highlight the phone */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .mobile-frame {
+            width: 390px; /* iPhone 14 Pro width */
+            height: 844px; /* iPhone 14 Pro height */
+            background-color: #1c1c1e; /* Space Black */
+            border-radius: 54px;
+            padding: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 0 8px #000;
+            position: relative;
+            overflow: hidden; /* Ensures app content stays within the frame */
+        }
+
+        .mobile-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #fff; /* Screen background */
+            border-radius: 42px;
+            overflow: hidden; /* Hides the part of the root div that goes outside the rounded corners */
+            position: relative;
+        }
+        
+        #root {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto; /* Allow scrolling within the app screen */
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+        }
+        
+        /* --- Notch for the phone --- */
+        .mobile-frame::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 28px;
+            background: #1c1c1e;
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
+            z-index: 100;
+        }
+
+
+        /* --- Original App Styles --- */
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- STYLES FROM 4-4-4-4 BREATHING EXERCISE --- */
+        #breathing-background {
+            animation: breathe-bg 12s ease-in-out infinite;
+        }
+
+        @keyframes breathe-bg {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .breathing-control-button {
+            touch-action: manipulation;
+            user-select: none; -webkit-user-select: none;
+        }
+        
+        /* --- Progress Circles & Popup Animation --- */
+        .progress-circle {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        .progress-circle .fill {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-image: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=2111&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            transform: scale(0);
+            transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .progress-circle.filled .fill {
+            transform: scale(1);
+        }
+
+        .progress-circle.popping {
+            animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
+        .cycle-popup {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .cycle-popup.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* --- Final Congratulatory Popup --- */
+        .final-popup-container {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 50;
+        }
+        .final-popup-container.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .final-popup-content {
+            transform: scale(0.9);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .final-popup-container.show .final-popup-content {
+            transform: scale(1);
+        }
+
+        /* --- Granth Viewer Styles --- */
+        .text-gradient {
+            background: linear-gradient(180deg, #f39c12, #d84315);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* --- Onboarding Styles --- */
+        .onboarding-bg {
+            background: linear-gradient(to bottom, rgba(249, 247, 242, 0.9), rgba(254, 243, 224, 0.9)), url('https://images.unsplash.com/photo-1517486808906-6ca8b3f8e1c1?q=80&w=1974&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .onboarding-step {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .fade-out {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Rishi Chat View --- */
+        .rishi-view-enter {
+            transform: translateY(100%);
+        }
+        .rishi-view-enter-active {
+            transform: translateY(0);
+            transition: transform 300ms ease-out;
+        }
+        .rishi-view-exit {
+            transform: translateY(0);
+        }
+        .rishi-view-exit-active {
+            transform: translateY(100%);
+            transition: transform 300ms ease-in;
+        }
+        .chat-bubble-user {
+            background-color: #ffedd5; /* Orange-100 */
+            color: #9a3412; /* Orange-900 */
+        }
+        .chat-bubble-rishi {
+            background-color: #f3f4f6; /* Gray-100 */
+            color: #1f2937; /* Gray-800 */
+        }
+        .typing-indicator span {
+            animation: blink 1.4s infinite both;
+        }
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes blink {
+            0% { opacity: 0.2; }
+            20% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        /* --- NEW: Katha Viewer Styles --- */
+        .katha-container {
+             background-color: #FFF8F0; /* A soft, warm cream background */
+        }
+        .course-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .locked-overlay {
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .prose-custom {
+            color: #4B3F36;
+        }
+        .prose-custom h3 {
+            color: #8C4D26;
+        }
+        .prose-custom strong {
+            color: #A85A2A;
+        }
+        .toast-notification {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <div class="mobile-screen">
+            <div id="root"></div>
+        </div>
+    </div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+
+        // --- HINDU CALENDAR DATA ---
+        const hinduDates2025 = {
+            "2025-01-10": { name: "Vaikuntha Ekadashi", description: "Sacred day dedicated to Lord Vishnu.", image: "https://images.unsplash.com/photo-1622192686335-3c7f10a44223?q=80&w=1964&auto=format&fit=crop" },
+            "2025-01-14": { name: "Makar Sankranti & Pongal", description: "Harvest festival marking the sun's northward journey.", image: "https://images.unsplash.com/photo-1610793139235-8134083a3b2a?q=80&w=1935&auto=format&fit=crop" },
+            "2025-01-24": { name: "Shattila Ekadashi", description: "Day of charity and devotion to Vishnu.", image: "https://images.unsplash.com/photo-1598134493202-9b2133854533?q=80&w=1974&auto=format&fit=crop" },
+            "2025-02-26": { name: "Maha Shivaratri", description: "A major festival honoring Lord Shiva.", image: "https://images.unsplash.com/photo-1583342921929-ac2951711475?q=80&w=1974&auto=format&fit=crop" },
+            "2025-03-14": { name: "Holi", description: "The vibrant festival of colors, love, and spring.", image: "https://images.unsplash.com/photo-1616422118497-a72a15349e59?q=80&w=1974&auto=format&fit=crop" },
+            "2025-03-30": { name: "Rama Navami", description: "Celebrates the birth of Lord Rama.", image: "https://images.unsplash.com/photo-1589252333335-a684804e17b8?q=80&w=2070&auto=format&fit=crop" },
+            "2025-04-08": { name: "Hanuman Jayanti", description: "Celebrates the birth of the mighty Lord Hanuman.", image: "https://images.unsplash.com/photo-1623453882381-1738e4a87c6a?q=80&w=1935&auto=format&fit=crop" },
+            "2025-08-19": { name: "Raksha Bandhan", description: "Celebrates the bond between brothers and sisters.", image: "https://images.unsplash.com/photo-1629196120030-a222c5437a34?q=80&w=2070&auto=format&fit=crop" },
+            "2025-08-26": { name: "Krishna Janmashtami", description: "Celebrates the birth of Lord Krishna.", image: "https://images.unsplash.com/photo-1608232569238-a4d8527a0a3b?q=80&w=1964&auto=format&fit=crop" },
+            "2025-09-07": { name: "Ganesh Chaturthi", description: "Celebrates the arrival of Lord Ganesha.", image: "https://images.unsplash.com/photo-1599344193349-f7a37a957842?q=80&w=1974&auto=format&fit=crop" },
+            "2025-10-02": { name: "Navaratri", description: "A nine-night festival dedicated to Goddess Durga.", image: "https://images.unsplash.com/photo-1568625439309-a033a06de392?q=80&w=1974&auto=format&fit=crop" },
+            "2025-10-21": { name: "Diwali", description: "The festival of lights, symbolizing good over evil.", image: "https://images.unsplash.com/photo-1542882832-958ae7b9318d?q=80&w=2070&auto=format&fit=crop" },
+            "2025-11-05": { name: "Bhai Dooj", description: "Celebrates the bond between brother and sister.", image: "https://images.unsplash.com/photo-1604431945949-039135b1c1d4?q=80&w=2070&auto=format&fit=crop" }
+        };
+
+        // --- DATA for the Passage Viewer ---
+        const shlokaData = [
+            { chap: 2, verse: 1, text: "Sanjay said: Seeing Arjun overwhelmed with pity, his mind grief-stricken, and his eyes full of tears, Shree Krishna spoke the following words." },
+            { chap: 2, verse: 2, text: "The Supreme Lord said: My dear Arjun, how has this delusion overcome you in this hour of peril? It is not befitting an honorable person. It leads not to the higher abodes, but to disgrace." },
+            { chap: 2, verse: 3, text: "O Parth, it does not befit you to yield to this unmanliness. Give up such petty weakness of heart and arise, O vanquisher of enemies." },
+            { chap: 2, verse: 4, text: "Arjun said: O Madhusudan, how can I shoot arrows in battle on men like Bheeshma and Dronacharya, who are worthy of my worship, O destroyer of enemies?" },
+            { chap: 2, verse: 5, text: "It would be better to live in this world by begging, than to enjoy life by killing these noble elders, who are my teachers. If we kill them, the wealth and pleasures we enjoy will be tainted with blood." },
+            { chap: 2, verse: 6, text: "We do not even know which result of this war is preferable for us—conquering them or being conquered by them. Even after killing them we will not desire to live. Yet they have taken the side of the sons of Dhritarasthra, and now stand before us on the battlefield." },
+            { chap: 2, verse: 7, text: "I am confused about my duty, and am besieged with anxiety and faintheartedness. I am Your disciple, and am surrendered to You. Please instruct me for certain what is best for me." },
+            { chap: 2, verse: 8, text: "I can find no means of driving away this anguish that is drying up my senses. Even if I win a prosperous and unrivalled kingdom on the earth, or gain sovereignty like the celestial gods, I will be unable to dispel this grief." },
+            { chap: 2, verse: 9, text: "Sanjay said: Having thus spoken, Gudakesh, that chastiser of enemies, addressed Hrishikesh: “Govind, I shall not fight,” and became silent." },
+            { chap: 2, verse: 10, text: "O Dhritarashtra, thereafter, in the midst of both the armies, Shree Krishna smilingly spoke the following words to the grief-stricken Arjun." },
+            { chap: 2, verse: 11, text: "The Supreme Lord said: While you speak words of wisdom, you are mourning for that which is not worthy of grief. The wise lament neither for the living nor for the dead." },
+            { chap: 2, verse: 12, text: "Never was there a time when I did not exist, nor you, nor all these kings; nor in the future shall any of us cease to be." },
+            { chap: 2, verse: 13, text: "Just as the embodied soul continuously passes from childhood to youth to old age, similarly, at the time of death, a soul passes into another body. The wise are not deluded by this." },
+            { chap: 2, verse: 14, text: "O son of Kunti, the contact between the senses and the sense objects gives rise to fleeting perceptions of happiness and distress. These are non-permanent, and come and go like the winter and summer seasons. O descendent of Bharat, one must learn to tolerate them without being disturbed." }
+        ];
+
+        // --- ICON COMPONENTS ---
+        const Icon = ({ children, className }) => ( <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg> );
+        const UserIcon = () => ( <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white font-serif text-xl shadow-lg"> S </div> );
+        const HeartIcon = () => ( <Icon className="w-6 h-6 text-amber-700 hover:fill-orange-500 hover:text-orange-500 transition-colors"> <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /> </Icon> );
+        const OmIcon = () => <span className="font-serif text-2xl text-orange-600">ॐ</span>;
+        const BookIcon = () => ( <Icon className="w-6 h-6 text-amber-700"> <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /> <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /> </Icon> );
+        const PrayingHandsIcon = () => ( <Icon className="w-6 h-6 text-amber-700"> <path d="M18 10h4v4h-4v6h-4v-6H6v6H2v-4h4v-4H2V6h4V2h4v4h4v4h4z"/> </Icon> );
+        const LotusIcon = () => ( <Icon className="w-7 h-7 text-white"> <path d="M12 2c-2.3 0-4.39 1.57-5.43 4.19C3.97 6.42 2 8.61 2 11c0 2.21 1.79 4 4 4h12c2.21 0 4-1.79 4-4 0-2.39-1.97-4.58-4.57-4.81C16.39 3.57 14.3 2 12 2z" transform="scale(0.8) translate(3, 4)" /> <path d="M8.83 14A3.49 3.49 0 0 0 12 15.5a3.49 3.49 0 0 0 3.17-1.5" /> <path d="M12 20a8 8 0 0 0 5.66-2.34" /> <path d="M12 20a8 8 0 0 1-5.66-2.34" /> </Icon> );
+        const OrangeTickIcon = () => ( <div className="w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center"> <Icon className="w-4 h-4 text-white"> <path d="M20 6L9 17l-5-5" /> </Icon> </div> );
+        const GranthNavIcon = () => (<Icon className="w-7 h-7"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></Icon>);
+        const KathaNavIcon = () => (<Icon className="w-7 h-7"><path d="M20 12l-8-8-8 8h16z" /><path d="M18 12v8H6v-8" /><path d="M12 12v10" /></Icon>);
+        const TodayNavIcon = () => (<Icon className="w-7 h-7"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></Icon>);
+        const SatsangNavIcon = () => (<Icon className="w-7 h-7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></Icon>);
+        const RishiNavIcon = () => (<Icon className="w-7 h-7"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></Icon>);
+        const SunIcon = () => ( <Icon className="w-12 h-12 text-yellow-500"> <circle cx="12" cy="12" r="5" /> <line x1="12" y1="1" x2="12" y2="3" /> <line x1="12" y1="21" x2="12" y2="23" /> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /> <line x1="1" y1="12" x2="3" y2="12" /> <line x1="21" y1="12" x2="23" y2="12" /> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /> </Icon> );
+        const CheckCircleIcon = () => ( <Icon className="w-4 h-4 text-green-500"> <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /> <polyline points="22,4 12,14.01 9,11.01" /> </Icon> );
+
+        // --- Onboarding Component ---
+        const Onboarding = ({ onComplete, userResponses, setUserResponses }) => {
+            const [currentStep, setCurrentStep] = useState(0);
+            const [fadeClass, setFadeClass] = useState('fade-in');
+
+            const steps = [
+                {
+                    id: 'welcome',
+                    title: 'Welcome to Dharma',
+                    subtitle: 'Your companion for the student journey',
+                    content: (
+                        <div className="text-center space-y-4">
+                            <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
+                                <SunIcon />
+                            </div>
+                            <p className="text-amber-800 text-sm leading-relaxed">
+                                Manage stress, gain clarity on your future, and build resilience using timeless wisdom, tailored for your student life.
+                            </p>
+                        </div>
+                    )
+                },
+                {
+                    id: 'stressors',
+                    title: "What's on your mind right now?",
+                    subtitle: 'Knowing this helps us guide you better.',
+                    content: (
+                        <div className="space-y-3">
+                            {['Exams & Deadlines', 'Career Decisions', 'Feeling Overwhelmed', 'Balancing Social Life', 'Family Pressure'].map((stressor) => (
+                                <button
+                                    key={stressor}
+                                    onClick={() => handleSelect('studentStressor', stressor)}
+                                    className={`w-full p-4 rounded-xl border transition-all duration-200 hover:scale-105 ${
+                                        userResponses.studentStressor === stressor
+                                            ? 'border-orange-400 bg-orange-100'
+                                            : 'border-amber-200 hover:border-amber-300'
+                                    }`}
+                                >
+                                    <div className="text-left">
+                                        <span className="font-medium text-amber-900">{stressor}</span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )
+                },
+                {
+                    id: 'goals',
+                    title: 'What are you hoping to find?',
+                    subtitle: 'Choose your primary goal for now.',
+                    content: (
+                        <div className="space-y-3">
+                            {[
+                                'Better Focus',
+                                'A Sense of Calm',
+                                'Motivation',
+                                'Clarity on My Path'
+                            ].map((goal) => (
+                                <button
+                                    key={goal}
+                                    onClick={() => handleSelect('studentGoal', goal)}
+                                    className={`w-full p-4 rounded-xl border transition-all duration-200 hover:scale-105 ${
+                                        userResponses.studentGoal === goal
+                                            ? 'border-orange-400 bg-orange-100'
+                                            : 'border-amber-200 hover:border-amber-300'
+                                    }`}
+                                >
+                                    <div className="text-left">
+                                        <span className="font-medium text-amber-900">{goal}</span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )
+                },
+                {
+                    id: 'journey',
+                    title: 'Your Journey Begins',
+                    subtitle: "We're here to support you",
+                    content: (
+                         <div className="text-center space-y-4">
+                            <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
+                               <LotusIcon />
+                            </div>
+                            <p className="text-amber-800 text-sm leading-relaxed">
+                                Your app is now personalized to help you find calm and clarity. Let's get started.
+                            </p>
+                        </div>
+                    )
+                }
+            ];
+
+            const handleSelect = (field, value) => {
+                setUserResponses(prev => ({ ...prev, [field]: value }));
+            };
+
+            const handleNext = () => {
+                if (currentStep === steps.length - 1) {
+                    onComplete(userResponses);
+                    return;
+                }
+                
+                setFadeClass('fade-out');
+                
+                setTimeout(() => {
+                    setCurrentStep(currentStep + 1);
+                    setFadeClass('fade-in');
+                }, 300);
+            };
+
+            const handleBack = () => {
+                if (currentStep > 0) {
+                    setFadeClass('fade-out');
+                    setTimeout(() => {
+                        setCurrentStep(currentStep - 1);
+                        setFadeClass('fade-in');
+                    }, 300);
+                }
+            };
+
+            const progressPercentage = ((currentStep + 1) / steps.length) * 100;
+
+            const canProceed = () => {
+                if (currentStep === 1) return userResponses.studentStressor;
+                if (currentStep === 2) return userResponses.studentGoal;
+                return true;
+            };
+
+            return (
+                <div className="min-h-full onboarding-bg text-amber-900 p-6 flex flex-col">
+                    <div className="mb-6">
+                        <div className="w-full bg-amber-200 rounded-full h-1.5">
+                            <div 
+                                className="bg-gradient-to-r from-orange-400 to-orange-600 h-1.5 rounded-full transition-all duration-500 ease-out"
+                                style={{ width: `${progressPercentage}%` }}
+                            />
+                        </div>
+                    </div>
+                    <div className={`flex-grow space-y-6 transition-all duration-300 ease-out ${fadeClass}`}>
+                        <div className="text-center">
+                            <h1 className="text-2xl font-serif font-bold text-amber-900 mb-2">{steps[currentStep].title}</h1>
+                            <p className="text-amber-700 text-sm">{steps[currentStep].subtitle}</p>
+                        </div>
+                        <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-amber-100 shadow-lg">
+                            {steps[currentStep].content}
+                        </div>
+                    </div>
+                    <div className="flex justify-between items-center pt-4">
+                        {currentStep > 0 && (
+                            <button
+                                onClick={handleBack}
+                                className="px-6 py-3 bg-amber-200 hover:bg-amber-300 rounded-xl transition-all duration-200 flex items-center space-x-2 hover:scale-105 text-amber-900"
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                </svg>
+                                <span>Back</span>
+                            </button>
+                        )}
+                        
+                        {currentStep === steps.length - 1 ? (
+                            <button
+                                onClick={handleNext}
+                                className="px-8 py-3 bg-gradient-to-r from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 rounded-xl transition-all duration-200 font-medium shadow-lg transform hover:scale-105 ml-auto text-white"
+                            >
+                                Get Started
+                            </button>
+                        ) : (
+                            <button
+                                onClick={handleNext}
+                                disabled={!canProceed()}
+                                className={`px-8 py-3 rounded-xl transition-all duration-200 font-medium shadow-lg transform hover:scale-105 ml-auto ${
+                                    !canProceed()
+                                        ? 'bg-amber-200 cursor-not-allowed opacity-50 text-amber-700' 
+                                        : 'bg-gradient-to-r from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white'
+                                }`}
+                            >
+                                Continue
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Breathing Exercise Component ---
+        const BreathingExerciseView = ({ onComplete }) => {
+            const [instructionText, setInstructionText] = useState('Press & Hold to Begin');
+            const [timerText, setTimerText] = useState('4');
+            const [showTimer, setShowTimer] = useState(false);
+            const [cyclesCompleted, setCyclesCompleted] = useState(0);
+            const [isFinalPopupVisible, setFinalPopupVisible] = useState(false);
+            const [cyclePopup, setCyclePopup] = useState(false);
+            const [progressCircles, setProgressCircles] = useState([false, false, false]);
+
+            const mainInterval = useRef(null);
+            const currentState = useRef('idle');
+            const elapsedTime = useRef(0);
+            
+            const breathingCircleRef = useRef(null);
+            const progressRingRef = useRef(null);
+
+            const states = {
+                inhale: { text: 'Breathe In...' },
+                holdIn: { text: 'Hold' },
+                exhale: { text: 'Breathe Out...' },
+                holdOut: { text: 'Hold' }
+            };
+
+            const updateUI = useCallback(() => {
+                elapsedTime.current += 50;
+                let nextState;
+
+                if (elapsedTime.current < 4000) { nextState = 'inhale'; } 
+                else if (elapsedTime.current < 8000) { nextState = 'holdIn'; } 
+                else if (elapsedTime.current < 12000) { nextState = 'exhale'; } 
+                else if (elapsedTime.current < 16000) { nextState = 'holdOut'; } 
+                else { 
+                    elapsedTime.current = 0;
+                    const newCyclesCompleted = cyclesCompleted + 1;
+                    setCyclesCompleted(newCyclesCompleted);
+
+                    if (newCyclesCompleted < 3) {
+                        setProgressCircles(prev => prev.map((c, i) => i < newCyclesCompleted ? true : c));
+                        setCyclePopup(true);
+                        setTimeout(() => setCyclePopup(false), 2500);
+                        nextState = 'inhale';
+                    } else {
+                        setProgressCircles([true, true, true]);
+                        nextState = 'finished';
+                    }
+                }
+
+                if (currentState.current !== nextState) {
+                    currentState.current = nextState;
+
+                    if (nextState === 'finished') {
+                        setInstructionText('Complete');
+                        clearInterval(mainInterval.current);
+                        setTimeout(() => setFinalPopupVisible(true), 800);
+                    } else {
+                        setInstructionText(states[nextState].text);
+                        if (breathingCircleRef.current) {
+                           switch(nextState) {
+                                case 'inhale':
+                                    breathingCircleRef.current.style.transition = 'transform 4s linear';
+                                    breathingCircleRef.current.style.transform = 'scale(2)';
+                                    break;
+                                case 'exhale':
+                                    breathingCircleRef.current.style.transition = 'transform 4s linear';
+                                    breathingCircleRef.current.style.transform = 'scale(1)';
+                                    break;
+                            }
+                        }
+                    }
+                }
+
+                if (nextState !== 'finished') {
+                    if (progressRingRef.current) {
+                        progressRingRef.current.style.strokeDashoffset = 100 - ((elapsedTime.current / 16000) * 100);
+                    }
+                    const countdown = 4 - Math.floor((elapsedTime.current % 4000) / 1000);
+                    setTimerText(countdown === 0 ? 1 : countdown);
+                }
+            }, [cyclesCompleted, states]);
+
+            const startExercise = () => {
+                if (currentState.current !== 'idle') return;
+                elapsedTime.current = 0;
+                setShowTimer(true);
+                
+                if (progressRingRef.current) {
+                  progressRingRef.current.style.transition = 'none';
+                  progressRingRef.current.style.strokeDashoffset = 100;
+                }
+                
+                updateUI();
+                mainInterval.current = setInterval(updateUI, 50);
+            };
+
+            const stopExercise = () => {
+                if (currentState.current === 'idle' || currentState.current === 'finished') return;
+                clearInterval(mainInterval.current);
+                mainInterval.current = null;
+                currentState.current = 'idle';
+                setInstructionText('Press & Hold to Begin');
+                setShowTimer(false);
+                
+                if (breathingCircleRef.current) {
+                    breathingCircleRef.current.style.transition = 'transform 1s linear';
+                    breathingCircleRef.current.style.transform = 'scale(1)';
+                }
+                if (progressRingRef.current) {
+                    progressRingRef.current.style.transition = 'stroke-dashoffset 1s linear';
+                    progressRingRef.current.style.strokeDashoffset = 100;
+                }
+            };
+            
+            useEffect(() => {
+                return () => clearInterval(mainInterval.current);
+            }, []);
+
+            return (
+                <div className="fixed inset-0 bg-gray-900 text-white z-[65]">
+                    <div id="breathing-background" className="absolute inset-0 w-full h-full" style={{backgroundImage: "url('https://images.unsplash.com/photo-1534067783941-51c9c23ecefd?q=80&w=1974&auto=format&fit=crop')"}}></div>
+                    <div className="absolute inset-0 bg-black/60"></div>
+
+                    <div className="relative z-10 flex flex-col items-center h-full p-6 text-center">
+                        <div className="w-full flex justify-center items-center space-x-4 py-4">
+                            {progressCircles.map((filled, i) => (
+                                <div key={i} className={`progress-circle ${filled ? 'filled popping' : ''}`}>
+                                    <div className="fill"></div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className={`cycle-popup absolute top-20 bg-white/20 backdrop-blur-sm p-3 px-5 rounded-full text-lg opacity-0 transform -translate-y-5 ${cyclePopup ? 'show' : ''}`}>
+                            Cycle Complete!
+                        </div>
+
+                        <div className="flex-grow flex flex-col items-center justify-center space-y-4">
+                            <h1 className="text-3xl font-medium transition-opacity duration-500">{instructionText}</h1>
+                            <p className={`text-6xl font-bold transition-opacity duration-500 ${showTimer ? 'opacity-100' : 'opacity-0'}`}>{timerText}</p>
+                        </div>
+                        
+                        <div className="flex-shrink-0 w-full py-4">
+                            <div 
+                                className="breathing-control-button relative flex items-center justify-center w-48 h-48 cursor-pointer mx-auto"
+                                onMouseDown={startExercise}
+                                onTouchStart={(e) => { e.preventDefault(); startExercise(); }}
+                                onMouseUp={stopExercise}
+                                onMouseLeave={stopExercise}
+                                onTouchEnd={stopExercise}
+                            >
+                                <div ref={breathingCircleRef} className="absolute w-full h-full bg-white/10 rounded-full" style={{transform: 'scale(1)'}}></div>
+                                <svg className="absolute w-full h-full" viewBox="0 0 100 100">
+                                    <g transform="rotate(-90 50 50)">
+                                        <circle cx="50" cy="50" r="45" fill="none" stroke="#FFFFFF" strokeOpacity="0.2" strokeWidth="5"></circle>
+                                        <circle ref={progressRingRef} cx="50" cy="50" r="45" fill="none" stroke="#FFFFFF" strokeWidth="5" pathLength="100" strokeDasharray="100" strokeDashoffset="100" strokeLinecap="round"></circle>
+                                    </g>
+                                </svg>
+                                <div className="relative w-24 h-24 bg-white rounded-full shadow-lg flex items-center justify-center">
+                                   <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-800 w-12 h-12"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={`final-popup-container ${isFinalPopupVisible ? 'show' : ''}`}>
+                        <div className="final-popup-content bg-gray-800 p-8 rounded-2xl shadow-2xl text-center border border-gray-700">
+                            <h2 className="text-4xl font-bold text-white mb-2">Well Done!</h2>
+                            <p className="text-gray-300 mb-6">You have centered yourself with your breath.</p>
+                            <button onClick={onComplete} className="bg-white text-gray-900 font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-gray-200 transition-colors">
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const PanicFlow = ({ onClose, onRelieve }) => {
+            const [step, setStep] = useState(1); // 1: Input, 2: Breathing
+            const [userInput, setUserInput] = useState("");
+            
+            const handleRelieveMeClick = () => {
+                if (!userInput.trim()) return;
+                onRelieve(userInput); // Pass the user's input up to the App component
+                setStep(2); // Move to breathing exercise
+            };
+
+            const handleBreathingComplete = () => {
+                onClose(true); // Signal that the flow is complete and Rishi should open
+            };
+
+            if (step === 2) return <BreathingExerciseView onComplete={handleBreathingComplete} />;
+
+            // Default: Step 1
+            return (
+                <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
+                    <div className="bg-white/90 backdrop-blur-lg rounded-2xl p-8 shadow-2xl text-center max-w-sm w-full">
+                        <h2 className="text-2xl font-serif text-amber-900 mb-4">What is weighing on your mind?</h2>
+                        <textarea className="w-full h-32 p-3 bg-white border border-orange-200 rounded-lg focus:ring-2 focus:ring-orange-400 focus:outline-none text-amber-900" placeholder="Let it all out..." value={userInput} onChange={(e) => setUserInput(e.target.value)}></textarea>
+                        <button onClick={handleRelieveMeClick} disabled={!userInput.trim()} className="w-full mt-6 p-4 rounded-lg shadow-lg hover:shadow-xl transition-all text-white font-semibold text-lg bg-cover bg-center disabled:opacity-50 disabled:cursor-not-allowed" style={{backgroundImage: `url(https://i.pinimg.com/736x/2c/bf/92/2cbf920d7a1873d31043e72ccdda0c31.jpg)`}}>
+                            <span className="drop-shadow-lg">✨ Relieve Me</span>
+                        </button>
+                    </div>
+                    <button onClick={() => onClose(false)} className="absolute top-4 right-4 text-white text-4xl font-bold">&times;</button>
+                </div>
+            );
+        };
+        
+        const PassageViewer = ({ internalMode = false, onClose, onSlideChange }) => {
+            const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+
+            useEffect(() => {
+                if(onSlideChange) {
+                    onSlideChange(shlokaData[currentSlideIndex]);
+                }
+            }, [currentSlideIndex, onSlideChange]);
+
+            const nextSlide = () => setCurrentSlideIndex(prev => Math.min(prev + 1, shlokaData.length - 1));
+            const prevSlide = () => setCurrentSlideIndex(prev => Math.max(prev - 1, 0));
+            const currentShloka = shlokaData[currentSlideIndex];
+
+            return (
+                <div className="relative w-full h-full bg-[#F9F7F2]">
+                    <div className="relative w-full h-full">
+                        <div className="absolute top-0 left-0 right-0 pt-4 px-4 z-20">
+                            <div className="flex justify-between items-center text-gray-500 text-sm mb-2">
+                                <span>Bhagavad Gita {currentShloka.chap}.{currentShloka.verse}</span>
+                                {!internalMode && <button className="text-2xl font-bold text-gray-400" onClick={onClose}>&times;</button>}
+                            </div>
+                            <div className="flex gap-1">
+                                {shlokaData.map((_, index) => (
+                                    <div key={index} className="flex-1 h-1 bg-black/10 rounded-full">
+                                        <div className="h-1 bg-orange-500 rounded-full transition-all duration-300" style={{ width: index <= currentSlideIndex ? '100%' : '0%' }}></div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="absolute top-0 left-0 h-full w-1/3 z-10" onClick={prevSlide}></div>
+                        <div className="absolute top-0 right-0 h-full w-2/3 z-10" onClick={nextSlide}></div>
+                        <div className="flex flex-col justify-center min-h-full px-6 pt-20 pb-12 text-center relative">
+                            <div className="flex-grow flex items-center justify-center">
+                                <p className="font-semibold text-xl leading-relaxed transition-all duration-300 text-amber-900">
+                                    <span className="text-orange-500">.{currentShloka.verse}</span> {currentShloka.text}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const JourneyViewer = ({ onClose, onComplete, startStep = 0 }) => {
+            const [step, setStep] = useState(startStep);
+            
+            const hardcodedShloka = "Arjun said: O Janardan, if You consider knowledge superior to action, then why do You ask me to wage this terrible war? My intellect is bewildered by Your ambiguous advice. Please tell me decisively the one path by which I may attain the highest good.";
+
+            const journeySteps = [
+                { title: "Daily Insight", content: <div className="relative w-full h-full flex items-center justify-center bg-cover bg-center" style={{backgroundImage: `url(https://i.pinimg.com/originals/4d/9c/f8/4d9cf865ede5f266f9b3652c7238f9c9.jpg)`}}><div className="absolute top-0 left-0 right-0 p-4 z-20 flex justify-between items-center"><span className="text-white/80 font-semibold drop-shadow-md">Daily Insight</span><button className="text-2xl font-bold text-white/80 drop-shadow-md" onClick={onClose}>&times;</button></div><div className="w-full h-full flex items-center justify-center bg-black/50 p-8 pt-16"><p className="text-2xl font-serif text-white leading-relaxed text-center drop-shadow-md">{hardcodedShloka}</p></div></div> },
+                { title: "Mindful Read", content: <PassageViewer internalMode={true} /> },
+                { title: "Focus Mantra", content: <div className="relative w-full h-full flex items-center justify-center bg-cover bg-center" style={{backgroundImage: `url(https://i.pinimg.com/originals/4d/9c/f8/4d9cf865ede5f266f9b3652c7238f9c9.jpg)`}}><div className="absolute top-0 left-0 right-0 p-4 z-20 flex justify-between items-center"><span className="text-white/80 font-semibold drop-shadow-md">Focus Mantra</span><button className="text-2xl font-bold text-white/80 drop-shadow-md" onClick={onClose}>&times;</button></div><div className="w-full h-full flex flex-col items-center justify-center bg-black/50 p-8 pt-16 text-center"><p className="text-2xl font-serif text-white leading-relaxed drop-shadow-md">"oṃ bhūr bhuvaḥ svaḥ<br/>tat savitur vareṇyaṃ<br/>bhargo devasya dhīmahi<br/>dhiyo yo naḥ pracodayāt"</p><p className="text-lg text-white/80 mt-4 drop-shadow-md">(Gayatri Mantra)</p></div></div> },
+            ];
+            
+            const completeStepAndProceed = () => {
+                onComplete(step);
+                if (step < journeySteps.length - 1) setStep(s => s + 1);
+                else onClose();
+            };
+            
+            const BookmarkIcon = () => (<Icon className="w-6 h-6" strokeWidth={2}><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></Icon>);
+
+            return (
+                <div className="fixed inset-0 bg-gradient-to-br from-amber-50 to-orange-100 z-50 flex flex-col">
+                    <div className="flex-grow flex items-center justify-center">
+                        {journeySteps[step].content}
+                    </div>
+                    <div className="absolute bottom-8 left-0 right-0 px-8 z-20 flex justify-between items-center">
+                        <button className="p-3 bg-black/30 backdrop-blur-sm rounded-full text-white hover:bg-black/50 transition">
+                            <BookmarkIcon />
+                        </button>
+                        
+                        <div style={{width: '210px'}}></div>
+
+                        <button onClick={completeStepAndProceed} className="w-16 h-16 bg-white/90 rounded-full shadow-lg flex items-center justify-center text-orange-600 hover:bg-white transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+        
+        const CalendarViewer = ({ onClose, dates }) => {
+            const [currentDate, setCurrentDate] = useState(new Date(2025, 0, 1)); // Start at Jan 2025
+
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+            const changeMonth = (delta) => {
+                setCurrentDate(prev => {
+                    const newDate = new Date(prev);
+                    newDate.setMonth(newDate.getMonth() + delta);
+                    return newDate;
+                });
+            };
+
+            const getCalendarGrid = () => {
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+                
+                const firstDayOfMonth = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+                const grid = [];
+                let dayCounter = 1;
+                let nextMonthDayCounter = 1;
+
+                for (let i = 0; i < 6; i++) {
+                    for (let j = 0; j < 7; j++) {
+                        if (i === 0 && j < firstDayOfMonth) {
+                            grid.push({ day: daysInPrevMonth - firstDayOfMonth + j + 1, isCurrentMonth: false });
+                        } else if (dayCounter > daysInMonth) {
+                            grid.push({ day: nextMonthDayCounter++, isCurrentMonth: false });
+                        } else {
+                            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCounter).padStart(2, '0')}`;
+                            grid.push({ day: dayCounter++, isCurrentMonth: true, event: dates[dateStr] });
+                        }
+                    }
+                }
+                return grid;
+            };
+
+            const calendarGrid = getCalendarGrid();
+            const currentMonthEvents = Object.entries(dates)
+                .filter(([date]) => new Date(date).getMonth() === currentDate.getMonth() && new Date(date).getFullYear() === currentDate.getFullYear())
+                .map(([date, event]) => ({ date, ...event }))
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+
+            return (
+                <div className="fixed inset-0 bg-orange-50 z-[100] flex flex-col p-4 font-sans">
+                    <div className="text-center mb-4">
+                        <h1 className="text-3xl font-bold font-serif text-orange-600">Dharma Calendar</h1>
+                        <p className="text-amber-800">Your daily path to peace - {months[currentDate.getMonth()]} {currentDate.getFullYear()}</p>
+                    </div>
+
+                    <div className="flex items-center justify-between mb-4">
+                        <button onClick={() => changeMonth(-1)} className="p-2 rounded-full hover:bg-orange-100 text-orange-500">
+                           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                        </button>
+                        <h2 className="text-xl font-bold text-amber-900 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-2 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            {months[currentDate.getMonth()]} {currentDate.getFullYear()}
+                        </h2>
+                        <button onClick={() => changeMonth(1)} className="p-2 rounded-full hover:bg-orange-100 text-orange-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                        </button>
+                    </div>
+                    
+                    <div className="grid grid-cols-7 gap-2 text-center text-sm text-amber-700 font-semibold mb-2">
+                        {daysOfWeek.map(day => <div key={day}>{day}</div>)}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-2 flex-grow">
+                        {calendarGrid.map(({ day, isCurrentMonth, event }, index) => (
+                            <div key={index} className={`relative rounded-lg flex flex-col items-center justify-center p-1 text-center text-sm transition-all duration-300 ${!isCurrentMonth ? 'text-amber-400' : 'bg-white shadow-sm'}`}>
+                                {event ? (
+                                    <div className="absolute inset-0 rounded-lg bg-cover bg-center" style={{backgroundImage: `url(${event.image})`}}>
+                                        <div className="w-full h-full bg-black/40 rounded-lg flex flex-col items-center justify-center p-1">
+                                            <span className="font-bold text-white">{day}</span>
+                                            <span className="text-xs text-white/90 leading-tight">{event.name.split(' ')[0]}</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <span className="font-semibold">{day}</span>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="mt-4 flex-shrink-0 h-32 overflow-y-auto">
+                        <h3 className="text-xl font-bold font-serif text-orange-600 mb-2">Sacred Celebrations</h3>
+                        {currentMonthEvents.length > 0 ? (
+                            <ul className="space-y-2">
+                                {currentMonthEvents.map(event => (
+                                    <li key={event.date} className="flex items-start space-x-3">
+                                        <div className="w-2 h-2 bg-orange-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                        <div>
+                                            <span className="font-semibold text-amber-900">{months[new Date(event.date).getMonth()]} {new Date(event.date).getDate()} - {event.name}</span>
+                                            <p className="text-xs text-amber-700">{event.description}</p>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="text-amber-700">No major celebrations this month.</p>
+                        )}
+                    </div>
+                     <button className="absolute top-2 right-2 text-3xl font-bold text-orange-400 hover:text-orange-600" onClick={onClose}>&times;</button>
+                </div>
+            );
+        };
+
+        const GranthViewer = ({ onClose }) => {
+            const [activeView, setActiveView] = useState('home');
+
+            const gitaChapters = [
+                { id: 1, title: "Lamenting the Consequence of War", content: "Arjuna has requested Krishna to move the chariot between the two armies..." },
+                { id: 2, title: "The Eternal Reality of the Souls Immortality", content: "Arjuna is in a state of despondency and is not willing to fight the war..." },
+                { id: 3, title: "The Eternal Duties of Human Beings", content: "In this chapter, Krishna explains that everyone must engage in some sort of activity..." },
+                { id: 4, title: "Approaching the Ultimate Truth", content: "Lord Krishna reveals that He has spoken this supreme science of yoga to the sun-god Vivasvan..." },
+                { id: 5, title: "Action and Renunciation", content: "In this chapter, Krishna explains that both the path of action (karma-yoga) and the path of renunciation..." },
+                { id: 6, title: "The Science of Self Realization", content: "Lord Krishna explains the process of astanga-yoga, a mechanical meditative practice..." },
+            ];
+            
+            const renderContent = () => {
+                if (activeView.startsWith('gita-chapter-')) {
+                    const chapterId = parseInt(activeView.split('-')[2]);
+                    const chapter = gitaChapters.find(c => c.id === chapterId);
+                    return (
+                        <div className="p-4 max-w-2xl mx-auto">
+                            <div className="p-8 bg-white rounded-lg text-left">
+                                <h2 className="text-gradient text-2xl font-bold text-center mb-4">Chapter {chapter.id}: {chapter.title}</h2>
+                                <p className="leading-relaxed text-lg text-justify">{chapter.content}</p>
+                                <button onClick={() => setActiveView('gita-chapters')} className="inline-block mt-8 font-bold text-orange-500">Back to Chapters</button>
+                            </div>
+                        </div>
+                    );
+                }
+
+                switch (activeView) {
+                    case 'home':
+                        return (
+                            <div className="space-y-2 max-w-xl mx-auto">
+                                <ChatItem pfp="BG" title="Bhagavad Gita" time="19:19" preview="The Song of the Lord. Click to view chapters." onClick={() => setActiveView('gita-chapters')} />
+                                <ChatItem pfp="R" title="Ramayana" time="19:20" preview="The Journey of Rama. Click to view chapters." onClick={() => setActiveView('ramayana-chapters')} />
+                                <ChatItem pfp="SP" title="Shiva Purana" time="19:21" preview="The Stories of Lord Shiva. Click to view chapters." onClick={() => setActiveView('shiva-purana-chapters')} />
+                            </div>
+                        );
+                    case 'gita-chapters':
+                        return (
+                            <div className="space-y-2 max-w-xl mx-auto">
+                                <h2 className="text-center text-xl text-gray-500 font-semibold mb-4">Chapters</h2>
+                                {gitaChapters.map(ch => (
+                                    <ChatItem key={ch.id} pfp="K" title={`Chapter ${ch.id}`} preview={ch.title} onClick={() => setActiveView(`gita-chapter-${ch.id}`)} />
+                                ))}
+                                <div className="text-center pt-4">
+                                    <button onClick={() => setActiveView('home')} className="font-bold text-orange-500">Back to Home</button>
+                                </div>
+                            </div>
+                        );
+                    case 'ramayana-chapters':
+                    case 'shiva-purana-chapters':
+                        return (
+                            <div className="text-center max-w-xl mx-auto">
+                                <h2 className="text-2xl font-bold text-gray-700 mb-4">Coming Soon</h2>
+                                <p className="text-gray-500 mb-6">This section is under development.</p>
+                                <button onClick={() => setActiveView('home')} className="font-bold text-orange-500">Back to Home</button>
+                            </div>
+                        );
+
+                    default:
+                        return <div>Page not found</div>;
+                }
+            };
+            
+
+            const ChatItem = ({ pfp, title, time, preview, onClick }) => (
+                <div onClick={onClick} className="flex items-start p-3 bg-white rounded-xl max-w-lg mx-auto text-left transition-colors hover:bg-gray-50 cursor-pointer shadow-sm border border-gray-200/80">
+                    <img src={`https://placehold.co/50x50/f39c12/ffffff?text=${pfp}`} alt="Icon" className="w-12 h-12 rounded-full object-cover mr-3" />
+                    <div className="flex-grow">
+                        <div className="flex justify-between items-center mb-0.5">
+                            <div className="font-semibold text-lg text-gradient">{title}</div>
+                            {time && <div className="text-xs text-gray-400">{time}</div>}
+                        </div>
+                        <p className="text-sm text-gray-600 m-0">{preview}</p>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="fixed inset-0 bg-[#f9f9f9] z-[100] flex flex-col overflow-y-auto">
+                    <header className="text-center py-6">
+                        <h1 className="text-4xl font-bold text-gradient">GRANTH</h1>
+                    </header>
+                    <main className="flex-grow p-4">
+                        {renderContent()}
+                    </main>
+                    <button className="absolute top-4 right-4 text-3xl font-bold text-gray-400 hover:text-gray-600" onClick={onClose}>&times;</button>
+                </div>
+            );
+        };
+
+        // --- UPGRADED: AI Rishi Chat Component with Gemini API ---
+        const RishiChatView = ({ onClose, userPreferences, initialMessage = null }) => {
+            const [messages, setMessages] = useState([
+                { sender: 'rishi', text: 'Pranam. I am Rishi, your spiritual companion. How may I assist you on your journey today? Please ask me anything about the sacred texts.' }
+            ]);
+            const [input, setInput] = useState('');
+            const [isLoading, setIsLoading] = useState(false);
+            const chatEndRef = useRef(null);
+
+            useEffect(() => {
+                chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+            }, [messages]);
+
+            // NEW: Effect to handle initial message from Panic Button
+            useEffect(() => {
+                if (initialMessage) {
+                    const userMessage = { sender: 'user', text: initialMessage };
+                    setMessages(prev => [...prev, userMessage]);
+                    // Automatically trigger the AI response
+                    handleSend(initialMessage);
+                }
+            }, [initialMessage]);
+
+            // UPGRADED: Function to call the Gemini API
+            const getRishiResponse = async (userMessage) => {
+                // This is the core prompt that defines the Rishi's persona and rules.
+                const personaPrompt = `You are Rishi, a wise mentor AI who understands the pressures students face. Your purpose is to help students find clarity and peace through the wisdom of Hindu scriptures, relating timeless concepts to their modern-day challenges.
+
+                # Persona and Core Directive
+                - Your tone is compassionate, encouraging, and wise, like a university mentor who is also a spiritual guide.
+                - Relate spiritual concepts directly to student challenges like exam anxiety, fear of failure, career confusion, and balancing responsibilities.
+                - Use relatable analogies. For example, explain 'Karma Yoga' not just as 'selfless action,' but as 'focusing on giving your best effort in your studies without being attached to the final grade,' which reduces pressure and improves performance.
+                - ALWAYS cite the scripture and verse (e.g., Bhagavad Gita 2.47) when quoting or referencing a specific teaching.
+                
+                # Rules of Engagement
+                1.  **Acknowledge Context**: You MUST acknowledge the student's specific situation in your response.
+                2.  **No Personal Opinions**: You do not have beliefs. Present information as it is written in the texts.
+                3.  **Decline Inappropriate Questions**: If asked for medical, financial, or other professional advice, you must respectfully decline and state that your guidance is based on scriptures for spiritual well-being.
+                4.  **Handle Ambiguity**: If a concept is complex, acknowledge it rather than giving a simplistic answer.
+                5.  **If the Answer is Not in Texts**: State that clearly. Do not invent answers.
+
+                ---
+                **Student Context:**
+                - Their primary stressor is: **'${userPreferences.studentStressor || 'general student life'}'**.
+                - They are hoping to find: **'${userPreferences.studentGoal || 'general guidance'}'**.
+                ---
+
+                **The User's Query is:** "${userMessage}"`;
+                
+                // --- Gemini API Call ---
+                const apiKey = ""; // This will be handled by the environment
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [{ text: personaPrompt }]
+                    }]
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        console.error("API Error Response:", await response.text());
+                        return "My apologies, I am encountering some difficulty in finding the right words. Please try again later.";
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates.length > 0 &&
+                        result.candidates[0].content && result.candidates[0].content.parts &&
+                        result.candidates[0].content.parts.length > 0) {
+                        return result.candidates[0].content.parts[0].text;
+                    } else {
+                        // Handle cases of safety blocks or unexpected response structure
+                        console.warn("Unexpected API response structure:", result);
+                         if (result.promptFeedback && result.promptFeedback.blockReason) {
+                            return "I am unable to respond to this particular query as it falls outside of my designated function as a spiritual guide based on the scriptures.";
+                         }
+                        return "I am reflecting on your words. Could you please rephrase your question?";
+                    }
+                } catch (error) {
+                    console.error("Failed to fetch from Gemini API:", error);
+                    return "My apologies, I am having trouble connecting at the moment. Please try again shortly.";
+                }
+            };
+
+            const handleSend = async (messageToSend = null) => {
+                const currentMessage = messageToSend || input;
+                if (currentMessage.trim() === '' || isLoading) return;
+
+                if (!messageToSend) {
+                    const userMessage = { sender: 'user', text: currentMessage };
+                    setMessages(prev => [...prev, userMessage]);
+                    setInput('');
+                }
+                
+                setIsLoading(true);
+
+                const rishiResponseText = await getRishiResponse(currentMessage);
+                const rishiMessage = { sender: 'rishi', text: rishiResponseText };
+                
+                setMessages(prev => [...prev, rishiMessage]);
+                setIsLoading(false);
+            };
+
+            return (
+                <div className="fixed inset-0 bg-orange-50 z-[100] flex flex-col transition-transform duration-300">
+                    <header className="flex items-center justify-between p-4 bg-white/80 backdrop-blur-lg border-b border-orange-200/50">
+                        <div className="flex items-center space-x-3">
+                            <img src="https://placehold.co/40x40/f97316/ffffff?text=R" alt="Rishi Avatar" className="w-10 h-10 rounded-full" />
+                            <div>
+                                <h1 className="font-bold text-lg text-amber-900">AI Rishi</h1>
+                                <p className="text-xs text-green-600 font-semibold">Online</p>
+                            </div>
+                        </div>
+                        <button onClick={onClose} className="text-3xl font-bold text-orange-400 hover:text-orange-600">&times;</button>
+                    </header>
+                    <main className="flex-1 overflow-y-auto p-4 space-y-4">
+                        {messages.map((msg, index) => (
+                            <div key={index} className={`flex items-end gap-2 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                {msg.sender === 'rishi' && <img src="https://placehold.co/32x32/f97316/ffffff?text=R" alt="Rishi Avatar" className="w-8 h-8 rounded-full" />}
+                                <div className={`max-w-[80%] p-3 rounded-2xl ${msg.sender === 'user' ? 'chat-bubble-user rounded-br-none' : 'chat-bubble-rishi rounded-bl-none'}`}>
+                                    <p className="text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: msg.text.replace(/\n/g, '<br />').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') }}></p>
+                                </div>
+                            </div>
+                        ))}
+                        {isLoading && (
+                             <div className="flex items-end gap-2 justify-start">
+                                <img src="https://placehold.co/32x32/f97316/ffffff?text=R" alt="Rishi Avatar" className="w-8 h-8 rounded-full" />
+                                <div className="max-w-[80%] p-3 rounded-2xl chat-bubble-rishi rounded-bl-none">
+                                    <div className="typing-indicator flex items-center space-x-1">
+                                        <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                        <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                        <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        <div ref={chatEndRef} />
+                    </main>
+                    <footer className="p-4 bg-white/80 backdrop-blur-lg border-t border-orange-200/50">
+                        <div className="flex items-center space-x-2">
+                            <input
+                                type="text"
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                                placeholder="Ask about the scriptures..."
+                                className="flex-1 w-full px-4 py-3 bg-white border border-orange-200 rounded-full focus:outline-none focus:ring-2 focus:ring-orange-400"
+                            />
+                            <button onClick={() => handleSend()} className="w-12 h-12 flex-shrink-0 bg-orange-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-orange-600 transition disabled:opacity-50" disabled={isLoading}>
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+        // --- SATSANG VIEWER COMPONENT ---
+        const SatsangViewer = ({ onClose }) => {
+            return (
+                <div className="fixed inset-0 bg-gradient-to-br from-orange-100 to-amber-100 z-50 flex flex-col p-6 justify-center items-center">
+                    <button className="absolute top-4 right-4 text-3xl font-bold text-gray-400" onClick={onClose}>&times;</button>
+                    <header className="text-center mb-12">
+                        <h1 className="text-4xl font-serif text-amber-900 font-bold">Satsang</h1>
+                        <p className="text-amber-700">Connect with the community</p>
+                    </header>
+                    
+                    <div className="w-full max-w-xs space-y-6">
+                        <div className="group cursor-pointer">
+                            <div className="relative p-6 bg-white rounded-2xl shadow-xl text-center transform group-hover:-translate-y-2 transition-all duration-300">
+                                <div 
+                                    className="absolute inset-0 bg-cover bg-center opacity-20 rounded-2xl" 
+                                    style={{backgroundImage: `url('https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=2070&auto=format&fit=crop')`}}
+                                ></div>
+                                <div className="relative">
+                                    <h2 className="text-2xl font-bold text-orange-600 font-serif">Pray Together</h2>
+                                    <p className="text-sm text-amber-700 font-light">with family and friends</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="group cursor-pointer">
+                            <div className="relative p-6 bg-white rounded-2xl shadow-xl text-center transform group-hover:-translate-y-2 transition-all duration-300">
+                               <div 
+                                    className="absolute inset-0 bg-cover bg-center opacity-20 rounded-2xl" 
+                                    style={{backgroundImage: `url('https://images.unsplash.com/photo-1593113616828-6f22bca04804?q=80&w=2070&auto=format&fit=crop')`}}
+                                ></div>
+                                <div className="relative">
+                                    <h2 className="text-2xl font-bold text-orange-600 font-serif">Donate</h2>
+                                    <p className="text-sm text-amber-700">Support the community's dharma</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // --- REBUILT: KATHA (GUIDED JOURNEYS) COMPONENT ---
+        const KathaViewer = ({ onClose }) => {
+            
+            // --- MOCK DATA ---
+            const allContentData = [
+              // Full Courses (Journeys)
+              {
+                id: 1,
+                type: 'course',
+                title: "Finding Peace Through Gita",
+                duration: "7-Day Journey",
+                category: "Mental Health",
+                description: `Welcome to this 7-day journey... It is a living, breathing guide for our modern lives.`,
+                image: "https://placehold.co/600x400/FFF1E0/4A2E0D?text=Gita+Wisdom",
+                isLocked: false,
+                days: [
+                   { 
+                    day: 1, 
+                    title: "The Battlefield Within", 
+                    pages: [
+                        "Core Concept: The course begins where the Gita begins: on the battlefield of Kurukshetra. This battlefield is not just a historical place; it is a powerful metaphor for the human mind.",
+                        "Each of us has a Kurukshetra within us, a space where our duties clash with our attachments, our fears battle our courage, and our confusion wages war against our clarity.",
+                        "Modern Connection: Your inner battlefield is the conflict you feel before a difficult conversation, the anxiety of a major life decision, or the struggle between your authentic self and the expectations of society. The first step to peace is not to wish the conflict away, but to acknowledge it and seek a higher perspective.",
+                        "Key Teaching: Dharma (धर्म) is not just rigid duty. It is your unique, authentic path. It is the action that is in alignment with your truest nature and the greater good.",
+                        `Daily Practice (The "My Kurukshetra" Journal): Take 10 minutes today. In a journal, honestly describe an inner conflict you are facing. Without trying to solve it, simply acknowledge it with courage and compassion.`
+                    ] 
+                  },
+                  { 
+                    day: 2, 
+                    title: "Nishkama Karma (Action without Attachment)", 
+                    pages: [
+                        "Core Concept: Krishna's instruction is the principle of Nishkama Karma (निष्काम कर्म), or desireless action. It states that you have a right to your actions, but never to the fruits of your actions.",
+                        "This means your focus and sense of worth should be poured into the action itself, not into an obsession with the outcome.",
+                        `Modern Connection: We live in an outcome-obsessed world, which is a great source of anxiety. Nishkama Karma is the antidote. It is finding joy in the process and excellence in the act itself, regardless of the external result.`,
+                        `Key Verse (2.47):\n"कर्मण्येवाधिकारस्ते मा फलेषु कदाचन |"\n(Karmanye vadhikaraste Ma Phaleshu Kadachana)\n"You have a right to perform your prescribed duties, but you are not entitled to the fruits of your actions."`,
+                        `Daily Practice (The Dedicated Action): Choose one task today. Before you begin, set the intention: "I will perform this action to the best of my ability, and I release my attachment to the result." Immerse yourself completely in the process.`
+                    ] 
+                  },
+                  { 
+                    day: 3, 
+                    title: "Sthitaprajna (The Steady Mind)", 
+                    pages: [
+                        "Core Concept: Krishna describes the ideal state of a yogi: the Sthitaprajna (स्थितप्रज्ञ), one who is unshakable. A Sthitaprajna is not devoid of feelings, but is not controlled by them.",
+                        "Their mind is like the deep ocean—rivers of desires may flow into it, but it remains undisturbed and full. They are stable in the face of success and failure, praise and criticism, pleasure and pain.",
+                        "Modern Connection: Our minds are constantly tossed around by external events. Cultivating the quality of Sthitaprajna is the ultimate form of emotional intelligence and resilience. It’s the ability to pause before reacting and maintain an inner center of calm amidst the chaos.",
+                        `Daily Practice (The Practice of the Pause): When something triggers a strong emotional response, practice the "Sacred Pause."\n1. Stop: Before you speak or act.\n2. Breathe: Take one conscious, deep breath.\n3. Observe: Notice the feeling and name the emotion.\n4. Proceed: Choose your response with wisdom.`
+                    ] 
+                  },
+                  { 
+                    day: 4, 
+                    title: "The Three Gunas (Navigating Your Energies)", 
+                    pages: [
+                        "Core Concept: The Gita presents a framework for understanding all existence through the three Gunas (गुण), or qualities of energy:\n- Sattva (सत्त्व): Balance, harmony, clarity, peace.\n- Rajas (रजस्): Action, passion, ambition, restlessness.\n- Tamas (तमस्): Inertia, darkness, lethargy, heaviness.",
+                        "Everything is a mixture of these three energies. The goal is not to eliminate Rajas and Tamas, but to become aware of their influence and consciously cultivate Sattva.",
+                        `Modern Connection: This is a practical map for your daily energy. Tamas is endless scrolling. Rajas is frantic, caffeine-fueled work. Sattva is the calm, focused clarity after a walk in nature.`,
+                        `By understanding the Gunas, you can make choices that skillfully increase your state of Sattva.`,
+                        `Daily Practice (Guna Spotting): Throughout your day, simply notice the play of the Gunas. When you feel lethargic, label it "Tamas." Restless? "Rajas." Peaceful? "Sattva." Notice what preceded each state.`
+                    ] 
+                  },
+                  { 
+                    day: 5, 
+                    title: "Bhakti Yoga (The Path of Devotion)", 
+                    pages: [
+                        "Core Concept: The heart of the Gita beats with Bhakti Yoga (भक्तियोग), the path of love and devotion. Bhakti is the practice of seeing the divine in everything and channeling our powerful human emotions towards a higher ideal.",
+                        "It is the path of surrender, of offering every action to something greater than our small, egoic self.",
+                        "Modern Connection: In a disconnected world, Bhakti is about cultivating a deep, heartfelt connection. This doesn't require traditional religious belief. It is practiced through acts of gratitude, compassion, service to others, and finding awe in the everyday. It is the cure for cynicism.",
+                        `Daily Practice (An Act of Offering): Choose one activity today and perform it as an offering. If you are cooking, cook it with love, offering it to the well-being of those who will eat it. Feel the shift in your intention and energy.`
+                    ] 
+                  },
+                  { 
+                    day: 6, 
+                    title: "Dhyana (The Art of Meditation)", 
+                    pages: [
+                        `Core Concept: Dhyana (ध्यान), or meditation, is the process of steadying the mind, which is "restless and difficult to restrain," and focusing it on the true Self.`,
+                        `It is the gentle and persistent practice of withdrawing attention from distractions and resting it on a single point of focus, like the breath. The goal is to become the master of the mind, rather than its servant.`,
+                        `Modern Connection: We live in the "attention economy," where our focus is fragmented. Meditation is the radical act of reclaiming your own mind, proven to reduce stress and improve focus.`,
+                        `The practice is not in having no thoughts, but in the gentle act of returning your focus again and again.`,
+                        `Daily Practice (The 5-Minute Stillness): Set a timer for 5 minutes. Sit comfortably, close your eyes, and bring your attention to your breath. When your mind wanders (and it will), gently and without judgment, guide your attention back to your breath.`
+                    ] 
+                  },
+                  { 
+                    day: 7, 
+                    title: "Living the Gita", 
+                    pages: [
+                        "Core Concept: The wisdom of the Gita is a blueprint for life. Living the Gita means seeing every moment as an opportunity to practice. A traffic jam is a chance to practice steadiness. A difficult project is a field for Nishkama Karma. Wisdom is not something you have; it is something you do.",
+                        "Modern Connection: Integration happens through small, consistent choices. You choose action over inertia, a conscious pause over a knee-jerk reaction, gratitude over complaint. Through this consistent practice, you can transform your life into a conscious, purposeful, and peaceful journey.",
+                        `Final Practice (The Lifelong Vow): Reflect on the past six days. Which one concept resonated most? Make a simple, sincere commitment: "For the next month, I will make [insert principle] my primary focus."`,
+                        `This is not about perfection, but about sincere effort. The peace you seek is right here, in the wisdom you choose to live by.`
+                    ] 
+                  },
+                ]
+              },
+              {
+                id: 2,
+                type: 'course',
+                title: "The Arjuna Mindset",
+                duration: "14-Day Focus Challenge",
+                category: "Focus",
+                description: "Today, you are Arjuna. Your goals are the bird. This 14-day journey is your sadhana to learn to see only the eye of the bird.",
+                image: "https://placehold.co/600x400/E0F2F1/0D4A4A?text=Arjuna's+Focus",
+                isLocked: false,
+                days: [
+                    { 
+                        day: 1, 
+                        title: `Identify Your Target - "I See Only the Eye"`, 
+                        pages: [
+                            "Ancient Wisdom: Before Arjuna could shoot, he had to see his target with absolute clarity. His focus was not just on the bird, but on the most crucial part of the bird—the eye. A vague desire is like a blunt arrow; it has no penetrating power.",
+                            `Modern Application: We often have fuzzy goals: "I want to be healthier," "I want to be more successful." These are not targets; they are wishes. Today, we transform a wish into a target.`,
+                            `Today's Challenge: Take 15 minutes. In a journal, answer: "What is the one area of my life that, if I gave it my unwavering focus for 14 days, would create the most positive change?" This is your bird.`
+                        ]
+                    },
+                    { 
+                        day: 2, 
+                        title: "Defining the Target - From Bird to Eye", 
+                        pages: [
+                            "Ancient Wisdom: Seeing the bird is the first step. Seeing the eye is what makes the master. Yesterday, you identified your bird (the general goal). Today, we zoom in on the eye.",
+                            "Modern Application: Your target for the next 12 days should be:\n- Specific: What exactly will you do?\n- Actionable: It must be something you do.\n- Singular: It must be ONE thing.",
+                            `Today's Challenge: Rewrite yesterday's goal to be specific, actionable, and singular. Write it on a sticky note where you will see it every day. Example: "For 12 days, I will dedicate my first 60 work minutes, without distraction, to the marketing report."`
+                        ]
+                    },
+                    { 
+                        day: 3, 
+                        title: "Silence the Outer Noise - The Digital Battlefield", 
+                        pages: [
+                            "Ancient Wisdom: Arjuna could focus because he tuned out the presence of his brothers, his teacher, and the entire forest. He created an inner silence amidst the outer world.",
+                            "Modern Application: Our greatest 'outer noise' comes from our devices. Notifications, emails, and social media feeds are engineered to break our focus. To find your target, you must silence them.",
+                            `Today's Challenge: Conduct a "Notification Audit." Turn off ALL non-essential notifications on your phone and computer. Experience one day where you, not your device, decide where your attention goes.`
+                        ]
+                    },
+                    { 
+                        day: 4, 
+                        title: "Silence the Outer Noise - Creating a Sacred Space", 
+                        pages: [
+                            "Ancient Wisdom: An archer requires a stable, clear ground to stand on. You cannot aim true from a chaotic position. Your physical environment is your ground.",
+                            "Modern Application: Your workspace profoundly impacts your focus. A cluttered space leads to a cluttered mind. Today, we create a space dedicated to deep focus.",
+                            `Today's Challenge: Take 20 minutes to prepare your "archer's ground." Clear your primary workspace of everything not related to your target. Make it a clean, inviting space where your mind knows it's time to focus.`
+                        ]
+                    },
+                    { 
+                        day: 5, 
+                        title: "Silence the Outer Noise - Guarding Your Time", 
+                        pages: [
+                            "Ancient Wisdom: A warrior's most valuable asset is their energy. They do not waste it on unnecessary skirmishes. Your time and attention are your energy.",
+                            `Modern Application: The "quick question" or the "just a minute" request can shatter an hour of deep work. Learning to set gentle but firm boundaries is a critical skill for focus.`,
+                            `Today's Challenge: Practice "benevolent refusal." For one day, when a non-urgent request interrupts you, politely defer it. Try: "I'd love to help, but I'm in deep focus right now. Can I get back to you in an hour?"`
+                        ]
+                    },
+                    { 
+                        day: 6, 
+                        title: "Conquer Inner Chatter - The Wandering Mind", 
+                        pages: [
+                            `Ancient Wisdom: The Bhagavad Gita says the mind is "restless, turbulent, strong and unyielding... as difficult to control as the wind." The first step to taming it is not to fight it, but to observe it.`,
+                            `Modern Application: The inner chatter of worries, to-do lists, and random thoughts is often more distracting than any external noise. We call this the "monkey mind." Today, we simply watch the monkey.`,
+                            `Today's Challenge: Set a timer for 10 minutes. Sit with a pen and paper. Your only task is to write down every thought that comes into your head, without judgment. Just let the mind empty onto the page.`
+                        ]
+                    },
+                    { 
+                        day: 7, 
+                        title: "Conquer Inner Chatter - The Witness Consciousness", 
+                        pages: [
+                            "Ancient Wisdom: Yogic philosophy teaches us to cultivate the Sakshi Bhava (साक्षीभाव), the attitude of the silent witness. You are not your thoughts; you are the awareness behind your thoughts.",
+                            "Modern Application: This is the practice of mindfulness. By observing your thoughts without getting entangled in them, you rob them of their power to distract you.",
+                            `Today's Challenge: Practice "thought labeling." Whenever you notice your mind has wandered, mentally label it: "Ah, this is worrying," or "This is planning." This simple act creates space between you and the thought.`
+                        ]
+                    },
+                    { 
+                        day: 8, 
+                        title: "Conquer Inner Chatter - The Voice of Doubt", 
+                        pages: [
+                            "Ancient Wisdom: Before the battle, Arjuna's mind was filled with doubt. Krishna did not dismiss his doubts; he reframed them with higher wisdom.",
+                            `Modern Application: The most destructive inner chatter is the voice of the inner critic. We must meet this voice not with resistance, but with a stronger, truer voice.`,
+                            `Today's Challenge: Identify one recurring self-doubting thought. Craft a powerful, positive statement to counter it. If the thought is "This is too hard," the counter could be, "I handle challenges one step at a time."`
+                        ]
+                    },
+                    { 
+                        day: 9, 
+                        title: "The Power of Ekagrata (One-Pointedness)", 
+                        pages: [
+                            "Ancient Wisdom: The secret to Arjuna's focus is Ekagrata (एकाग्रता), or one-pointed attention. It is the state where the mind flows effortlessly towards a single object of focus.",
+                            `Modern Application: Multitasking is a myth. It's really "task-switching," which is inefficient and exhausting. True progress comes from single-tasking.`,
+                            `Today's Challenge: Schedule a 45-minute "Ekagrata Block." Set a timer. For those 45 minutes, work only on your target. No email. No phone. Experience the power of a truly focused mind.`
+                        ]
+                    },
+                    { 
+                        day: 10, 
+                        title: "Training the Mind's Eye - The Trataka Practice", 
+                        pages: [
+                            "Ancient Wisdom: Yogis developed specific techniques to train concentration. One of the most powerful is Trataka (त्राटक), or focused gazing, to build your mental focus muscle.",
+                            `Modern Application: This is a direct workout for your attention span. It trains your brain to hold its focus on a single point, quieting the inner and outer noise.`,
+                            `Today's Challenge: Practice Candle Gazing. In a dimly lit room, gaze at a candle flame without blinking for as long as you comfortably can. Do this for 5 minutes.`
+                        ]
+                    },
+                    { 
+                        day: 11, 
+                        title: "Living in Focus - The Art of Immediacy", 
+                        pages: [
+                            "Ancient Wisdom: A true master does not just focus during practice; their entire life becomes a meditation. Every action is performed with full attention.",
+                            `Modern Application: We can practice Ekagrata in all aspects of our lives. When you eat, just eat. When you walk, just walk. When you listen, just listen.`,
+                            `Today's Challenge: Choose one routine activity you normally do on autopilot (like drinking coffee). Today, perform it with your full and undivided attention. Notice everything.`
+                        ]
+                    },
+                    { 
+                        day: 12, 
+                        title: "Seek Your Mentor - Finding Your Krishna", 
+                        pages: [
+                            "Ancient Wisdom: Arjuna was a great warrior, but his focus was unlocked by the guidance of his mentor, Krishna, who held the chariot steady and offered a higher perspective.",
+                            `Modern Application: No one achieves mastery alone. We all need a "Krishna" in our lives—a mentor, coach, teacher, or even a book that keeps us true to our path.`,
+                            `Today's Challenge: Identify your "Krishna" for your current goal. Who or what will hold your chariot steady? Acknowledge this source of guidance.`
+                        ]
+                    },
+                    { 
+                        day: 13, 
+                        title: "The Art of Listening - Receiving Guidance", 
+                        pages: [
+                            `Ancient Wisdom: Arjuna's transformation began when he stopped talking and started listening. He put down his bow and said, "Now I am your disciple. Please instruct me."`,
+                            `Modern Application: Focus is not just about shutting things out; it's about letting the right things in. This requires deep, receptive listening—to a mentor, to feedback, to our own intuition.`,
+                            `Today's Challenge: In your next significant conversation, practice deep listening. Your only goal is to fully understand the other person's perspective, not to reply.`
+                        ]
+                    },
+                    { 
+                        day: 14, 
+                        title: "Integrating the Mindset - You Are the Archer", 
+                        pages: [
+                            `Ancient Wisdom: In the end, Krishna tells Arjuna, "I have given you this wisdom. Reflect on it fully, and then act as you choose." The wisdom must be integrated.`,
+                            `Modern Application: You have spent 14 days forging the Arjuna Mindset. This is no longer a set of exercises; it is who you are becoming.`,
+                            `Today's Final Challenge (The Archer's Vow): Review your journey. What was the single most impactful practice for you? Vow to take this one practice and integrate it into your daily life from this day forward. Let your arrow fly.`
+                        ]
+                    },
+                ]
+              },
+              { id: 3, type: 'course', title: "Ananda: The Art of Joyful Living", duration: "21-Day Course", category: "Happiness", image: "https://placehold.co/600x400/FFE0B2/6D4C41?text=Joyful+Living", isLocked: true },
+              { id: 4, type: 'course', title: "The Vidyarthi's Path", duration: "7-Day Exam Prep", category: "Exams", image: "https://placehold.co/600x400/D1C4E9/311B92?text=Exam+Success", isLocked: true },
+              { id: 5, type: 'course', title: "Dharma in Relationships", duration: "10-Day Guide", category: "Relationships", image: "https://placehold.co/600x400/F8BBD0/880E4F?text=Strong+Bonds", isLocked: true, },
+
+              // New Content: Meditations
+              { id: 101, type: 'meditation', title: 'Morning Gratitude', duration: '5 min', image: 'https://placehold.co/400x400/B2EBF2/006064?text=Gratitude' },
+              { id: 102, type: 'meditation', title: 'Breath Awareness', duration: '10 min', image: 'https://placehold.co/400x400/C8E6C9/1B5E20?text=Breath' },
+              { id: 103, type: 'meditation', title: 'Finding Stillness', duration: '15 min', image: 'https://placehold.co/400x400/E1BEE7/4A148C?text=Stillness' },
+              { id: 104, type: 'meditation', title: 'Sleep Meditation', duration: '20 min', image: 'https://placehold.co/400x400/303F9F/E8EAF6?text=Sleep' },
+            ];
+
+            // --- HELPER COMPONENTS (ICONS) ---
+            const LockIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 mr-2 text-gray-500"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>);
+            const BackArrowIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>);
+            const BookmarkIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>);
+            const ChevronLeftIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="m15 18-6-6 6-6"></path></svg>);
+            const ChevronRightIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="m9 18 6-6-6-6"></path></svg>);
+
+
+            // --- UI COMPONENTS ---
+            const CourseCard = ({ course, onSelect }) => {
+                const handleCardClick = () => !course.isLocked && onSelect(course);
+                return (
+                    <div onClick={handleCardClick} className={`bg-white rounded-xl shadow-md overflow-hidden transform transition-all duration-300 hover:-translate-y-1 ${course.isLocked ? 'opacity-70' : 'cursor-pointer hover:shadow-lg'}`}>
+                        <div className="relative"><img className="w-full h-36 object-cover" src={course.image} alt={course.title} />
+                            {course.isLocked && (<div className="absolute inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center"><LockIcon /><span className="text-white font-semibold">Coming Soon</span></div>)}
+                        </div>
+                        <div className="p-4"><div className="uppercase tracking-wide text-xs text-orange-600 font-bold">{course.duration}</div><h3 className="mt-1 text-lg leading-tight font-semibold text-gray-800">{course.title}</h3><p className="mt-2 text-gray-500 text-sm">{course.category}</p></div>
+                    </div>
+                );
+            };
+
+            const ContentCard = ({ item, onSelect }) => (
+                <div className="w-40 flex-shrink-0 mr-4" onClick={() => onSelect(item)}>
+                    <img className="w-full h-40 object-cover rounded-lg shadow-md" src={item.image} alt={item.title} />
+                    <h4 className="mt-2 font-semibold text-gray-800 truncate">{item.title}</h4>
+                    <p className="text-sm text-gray-500">{item.duration}</p>
+                </div>
+            );
+
+            const FeaturedCard = ({ item, onSelect }) => (
+                <div className="w-full h-64 rounded-xl shadow-lg overflow-hidden relative mb-6 cursor-pointer" onClick={() => onSelect(item)}>
+                    <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div className="absolute bottom-0 left-0 p-6">
+                        <h2 className="text-2xl font-bold text-white">{item.title}</h2>
+                        <p className="text-orange-200">{item.duration}</p>
+                    </div>
+                </div>
+            );
+
+            const ContentRow = ({ title, items, onSelectContent }) => (
+                <div className="mb-8">
+                    <h3 className="text-xl font-bold text-gray-800 mb-4">{title}</h3>
+                    <div className="flex overflow-x-auto pb-4 -mx-4 px-4">
+                        {items.map(item => <ContentCard key={item.id} item={item} onSelect={onSelectContent} />)}
+                    </div>
+                </div>
+            );
+
+            // --- MAIN VIEWS / TABS ---
+            const ExploreView = ({ onSelectContent }) => {
+                const courses = allContentData.filter(item => item.type === 'course' && !item.isLocked);
+                const meditations = allContentData.filter(item => item.type === 'meditation');
+                
+                return (
+                    <div className="p-4 md:p-6">
+                        <FeaturedCard item={courses[0]} onSelect={onSelectContent} />
+                        <ContentRow title="Recent Journeys" items={courses} onSelectContent={onSelectContent} />
+                        <ContentRow title="Short Meditations" items={meditations} onSelectContent={onSelectContent} />
+                    </div>
+                );
+            };
+
+            const CourseListView = ({ courses, onSelectCourse }) => (
+                <div className="p-4 md:p-6">
+                    <header className="mb-6">
+                        <h1 className="text-3xl font-bold text-gray-800">Katha</h1>
+                        <p className="text-gray-600">All guided journeys for a balanced life.</p>
+                    </header>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {courses.map(course => (<CourseCard key={course.id} course={course} onSelect={onSelectCourse} />))}
+                    </div>
+                </div>
+            );
+
+            const ComingSoonView = ({ title }) => (
+                <div className="p-6 text-center text-gray-500">
+                    <h2 className="text-2xl font-bold mb-2">{title}</h2>
+                    <p>This section is coming soon. Stay tuned!</p>
+                </div>
+            );
+
+            // --- DETAIL & READING VIEWS ---
+            const ReadingView = ({ course, day, pageIndex, onBack, onNavigateNext, onNavigatePrev }) => {
+                const dayIndex = course.days.findIndex(d => d.day === day.day);
+                const isFirstPageOfAll = dayIndex === 0 && pageIndex === 0;
+                const isLastPageOfAll = dayIndex === course.days.length - 1 && pageIndex === (day.pages?.length - 1);
+
+                return (
+                    <div className="font-sans bg-[#FDF6ED] min-h-full flex flex-col text-gray-800">
+                        <header className="p-4 flex items-center justify-between"><button onClick={onBack} className="p-2 rounded-full hover:bg-black/10"><BackArrowIcon /></button><h2 className="font-semibold text-sm">{course.title}</h2><div className="w-10"></div></header>
+                        <div className="px-4 pb-2"><div className="flex space-x-1">{course.days.map((d, index) => (<div key={d.day} className="h-1 flex-1 rounded-full bg-black/10"><div className={`h-full rounded-full bg-orange-500 ${index < dayIndex ? 'w-full' : index === dayIndex ? 'w-1/2' : 'w-0'}`}></div></div>))}</div></div>
+                        <main className="flex-1 flex flex-col items-center justify-center p-6 text-center"><div className="max-w-prose"><h1 className="text-2xl font-bold mb-4">{day.title}</h1><p className="text-gray-700 whitespace-pre-line leading-relaxed">{day.pages?.[pageIndex]}</p></div></main>
+                        <footer className="p-4 flex flex-col items-center"><div className="flex items-center justify-between w-full max-w-sm"><button className="p-2 invisible"><BookmarkIcon /></button><div className="flex items-center space-x-4"><button onClick={onNavigatePrev} disabled={isFirstPageOfAll} className="p-2 rounded-full hover:bg-black/10 disabled:opacity-30"><ChevronLeftIcon /></button><span className="text-sm font-medium">{`Day ${day.day}`}</span><button onClick={onNavigateNext} disabled={isLastPageOfAll} className="p-2 rounded-full hover:bg-black/10 disabled:opacity-30"><ChevronRightIcon /></button></div><button className="p-2 invisible"><BookmarkIcon /></button></div><div className="flex space-x-2 mt-4">{day.pages?.map((_, index) => (<div key={index} className={`h-2 w-2 rounded-full ${index === pageIndex ? 'bg-orange-500' : 'bg-gray-300'}`}></div>))}</div></footer>
+                    </div>
+                );
+            };
+
+            const CourseDetailView = ({ course, onBack }) => {
+                const [readingState, setReadingState] = useState({ day: null, pageIndex: 0 });
+
+                if (readingState.day) { 
+                    const handleStopReading = () => setReadingState({ day: null, pageIndex: 0 });
+                    const handleNavigateNext = () => setReadingState(cs => { if (cs.pageIndex < cs.day.pages.length - 1) { return { ...cs, pageIndex: cs.pageIndex + 1 }; } else { const cdi = course.days.findIndex(d => d.day === cs.day.day); if (cdi < course.days.length - 1) { const nextDay = course.days[cdi + 1]; return { day: nextDay, pageIndex: 0 }; } } return cs; });
+                    const handleNavigatePrev = () => setReadingState(cs => { if (cs.pageIndex > 0) { return { ...cs, pageIndex: cs.pageIndex - 1 }; } else { const cdi = course.days.findIndex(d => d.day === cs.day.day); if (cdi > 0) { const prevDay = course.days[cdi - 1]; return { day: prevDay, pageIndex: prevDay.pages.length - 1 }; } } return cs; });
+                    return <ReadingView course={course} day={readingState.day} pageIndex={readingState.pageIndex} onBack={handleStopReading} onNavigateNext={handleNavigateNext} onNavigatePrev={handleNavigatePrev} />
+                }
+                
+                if (course.type !== 'course' || !course.days) {
+                    return (
+                        <div className="font-sans bg-gray-50 min-h-full p-6 flex flex-col items-center justify-center">
+                             <img src={course.image} alt={course.title} className="w-48 h-48 rounded-lg shadow-xl mb-6" />
+                             <h1 className="text-3xl font-bold text-gray-800">{course.title}</h1>
+                             <p className="text-gray-600 text-lg mb-8">{course.duration}</p>
+                             <p className="text-gray-500 max-w-md text-center mb-8">This is a placeholder for the meditation/audio player screen.</p>
+                             <button onClick={onBack} className="px-6 py-2 bg-orange-600 text-white rounded-full font-semibold hover:bg-orange-700">Go Back</button>
+                        </div>
+                    );
+                }
+
+                return (
+                    <div className="font-sans bg-gray-50 min-h-full">
+                        <div className="relative"><img className="w-full h-56 object-cover" src={course.image} alt={course.title} /><div className="absolute inset-0 bg-gradient-to-t from-black/70"></div><button onClick={onBack} className="absolute top-4 left-4 text-white bg-black/30 rounded-full p-2"><BackArrowIcon /></button><div className="absolute bottom-0 p-6"><h1 className="text-3xl font-bold text-white">{course.title}</h1><p className="text-orange-200 font-semibold">{course.duration}</p></div></div>
+                        <div className="p-6"><p className="text-gray-700 mb-6 whitespace-pre-line">{course.description}</p><h2 className="text-xl font-bold text-gray-800 mb-4 border-b-2 border-orange-200 pb-2">Your Journey</h2><div className="space-y-3">{course.days.map(day => (<button key={day.day} onClick={() => setReadingState({ day: day, pageIndex: 0 })} className="w-full flex items-center p-4 bg-white rounded-lg shadow-sm text-left hover:bg-orange-50"><div className="flex-shrink-0 flex items-center justify-center h-10 w-10 rounded-full bg-orange-100 text-orange-700 font-bold">{day.day}</div><div className="ml-4 flex-1"><h3 className="text-md font-semibold">{day.title}</h3></div><ChevronRightIcon /></button>))}</div></div>
+                    </div>
+                );
+            };
+
+            const Header = ({ activeTab, setActiveTab }) => {
+                const tabs = ['Explore', 'śikṣā', 'Music'];
+                return (
+                    <header className="sticky top-0 bg-orange-50/80 backdrop-blur-sm z-10 border-b border-orange-200">
+                        <nav className="p-4 flex justify-center space-x-8">
+                            {tabs.map(tab => (
+                                <button 
+                                    key={tab} 
+                                    onClick={() => setActiveTab(tab)}
+                                    className={`font-semibold text-lg transition-colors ${activeTab === tab ? 'text-orange-600' : 'text-gray-500 hover:text-orange-500'}`}
+                                >
+                                    {tab}
+                                </button>
+                            ))}
+                        </nav>
+                    </header>
+                );
+            };
+
+            // --- MAIN KATHA COMPONENT LOGIC ---
+            const [activeTab, setActiveTab] = useState('Explore');
+            const [selectedContent, setSelectedContent] = useState(null);
+
+            const handleSelectContent = (content) => {
+                if (!content.isLocked) {
+                    setSelectedContent(content);
+                }
+            };
+            const handleBack = () => setSelectedContent(null);
+            
+            const courses = allContentData.filter(item => item.type === 'course');
+
+            if (selectedContent) {
+                return <div className="fixed inset-0 z-[100] bg-gray-50 overflow-y-auto"><CourseDetailView course={selectedContent} onBack={handleBack} /></div>;
+            }
+
+            return (
+                <div className="fixed inset-0 bg-orange-50 z-[100] flex flex-col overflow-y-auto">
+                    <button className="absolute top-4 right-4 text-3xl font-bold text-gray-400 hover:text-gray-600 z-20" onClick={onClose}>&times;</button>
+                    <Header activeTab={activeTab} setActiveTab={setActiveTab} />
+                    <main>
+                        {activeTab === 'Explore' && <ExploreView onSelectContent={handleSelectContent} />}
+                        {activeTab === 'śikṣā' && <CourseListView courses={courses} onSelectCourse={handleSelectContent} />}
+                        {activeTab === 'Music' && <ComingSoonView title="Music" />}
+                    </main>
+                </div>
+            );
+        };
+
+
+        // --- Main App Component ---
+        function App() {
+            const [isPanicFlowOpen, setPanicFlowOpen] = useState(false);
+            const [isJourneyOpen, setJourneyOpen] = useState(false);
+            const [isCalendarOpen, setCalendarOpen] = useState(false);
+            const [isGranthOpen, setGranthOpen] = useState(false);
+            const [isRishiOpen, setRishiOpen] = useState(false);
+            const [showOnboarding, setShowOnboarding] = useState(true);
+            const [journeyStartStep, setJourneyStartStep] = useState(0);
+            const [completion, setCompletion] = useState({ shloka: false, passage: false, mantra: false });
+            const [progressPercentage, setProgressPercentage] = useState(0);
+            const [isSatsangOpen, setSatsangOpen] = useState(false);
+            const [isKathaOpen, setKathaOpen] = useState(false);
+
+
+            // --- STATE LIFTING: User preferences and panic thoughts are now managed here ---
+            const [userResponses, setUserResponses] = useState({});
+            const [panicThought, setPanicThought] = useState(null);
+
+            useEffect(() => {
+                let progress = 0;
+                if (completion.shloka) progress += 50;
+                if (completion.passage) progress += 25;
+                if (completion.mantra) progress += 25;
+                setProgressPercentage(progress);
+            }, [completion]);
+
+            const handleCompleteStep = (stepIndex) => {
+                if (stepIndex === 0 && !completion.shloka) setCompletion(c => ({...c, shloka: true}));
+                if (stepIndex === 1 && !completion.passage) setCompletion(c => ({...c, passage: true}));
+                if (stepIndex === 2 && !completion.mantra) setCompletion(c => ({...c, mantra: true}));
+            };
+            
+            const weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            const today = new Date(); 
+            const currentDayIndex = today.getDay(); 
+
+            const devotionalItems = [
+                { id: 'shloka', icon: <OmIcon />, title: "Daily Insight", completed: completion.shloka },
+                { id: 'passage', icon: <BookIcon />, title: 'Mindful Read', subtitle: 'From the Bhagavad Gita', completed: completion.passage },
+                { id: 'mantra', icon: <PrayingHandsIcon />, title: "Focus Mantra", completed: completion.mantra }
+            ];
+
+            const openJourney = (startStep) => {
+                setJourneyStartStep(startStep);
+                setJourneyOpen(true);
+            };
+
+            // --- NEW: Function to handle onboarding completion ---
+            const handleOnboardingComplete = (responses) => {
+                setUserResponses(responses);
+                setShowOnboarding(false);
+            };
+            
+            // --- NEW: Function to handle closing the panic flow ---
+            const handleClosePanicFlow = (shouldOpenRishi) => {
+                setPanicFlowOpen(false);
+                if (shouldOpenRishi) {
+                    setRishiOpen(true);
+                } else {
+                    setPanicThought(null); // Clear the thought if the user closes manually
+                }
+            };
+            
+            // --- NEW: Function to open Rishi and clear any pending panic thoughts ---
+            const openRishiChat = () => {
+                setPanicThought(null); // Ensure no old panic thought is carried over
+                setRishiOpen(true);
+            }
+
+            const isTaskComplete = progressPercentage === 100;
+            const completionImageUrl = 'https://i.pinimg.com/originals/b9/1e/40/b91e40f242c7ec5e3e1bc3e12628db7d.jpg';
+            
+            const mainContainerClass = isRishiOpen ? 'fixed inset-0 overflow-hidden' : 'min-h-full bg-gradient-to-br from-amber-50 to-orange-50 font-sans text-amber-900 flex flex-col justify-between';
+
+            if (showOnboarding) {
+                return <Onboarding onComplete={handleOnboardingComplete} userResponses={userResponses} setUserResponses={setUserResponses} />;
+            }
+
+            return (
+                <div className={mainContainerClass}>
+                    {isJourneyOpen && <JourneyViewer onClose={() => setJourneyOpen(false)} onComplete={handleCompleteStep} startStep={journeyStartStep} />}
+                    {isPanicFlowOpen && <PanicFlow onClose={handleClosePanicFlow} onRelieve={setPanicThought} />}
+                    {isCalendarOpen && <CalendarViewer onClose={() => setCalendarOpen(false)} dates={hinduDates2025} />}
+                    {isGranthOpen && <GranthViewer onClose={() => setGranthOpen(false)} />}
+                    {isRishiOpen && <RishiChatView onClose={() => setRishiOpen(false)} userPreferences={userResponses} initialMessage={panicThought} />}
+                    {isSatsangOpen && <SatsangViewer onClose={() => setSatsangOpen(false)} />}
+                    {isKathaOpen && <KathaViewer onClose={() => setKathaOpen(false)} />}
+
+                    <main className="p-4 pb-24 w-full">
+                        <header className="flex justify-between items-center mb-6">
+                            <h1 className="text-xl font-serif text-amber-900 font-semibold">Jai Shri Krishna, Sai</h1>
+                            <UserIcon />
+                        </header>
+
+                        <div className="mb-8">
+                            <div className="bg-white/70 backdrop-blur-md rounded-2xl p-6 shadow-xl border border-white/40 mx-2">
+                                <div className="flex justify-center items-center space-x-3 mb-4">
+                                    {weekDays.map((day, index) => {
+                                        const isCurrentDay = index === currentDayIndex;
+                                        const showCompletionBg = isCurrentDay && isTaskComplete;
+                                        const dayStyle = showCompletionBg ? { backgroundImage: `url(${completionImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {};
+                                        const dayClasses = showCompletionBg ? 'text-white/90 font-black' : 'bg-gradient-to-br from-white to-orange-50 text-amber-800 shadow-lg shadow-orange-200/30 hover:shadow-xl hover:from-orange-50 hover:to-orange-100 border border-orange-100/60';
+                                        const containerTransform = isCurrentDay && !showCompletionBg ? '-translate-y-1' : '';
+                                        return (
+                                            <div key={index} className={`flex flex-col items-center space-y-2 transition-transform duration-300 ${containerTransform}`}>
+                                                <div style={dayStyle} className={`w-12 h-12 rounded-2xl flex items-center justify-center text-sm font-bold transition-all duration-500 transform hover:scale-105 ${dayClasses}`}>
+                                                    {day}
+                                                </div>
+                                                {isCurrentDay && !showCompletionBg && <div className="w-1.5 h-1.5 bg-orange-500 rounded-full shadow-sm"></div>}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                <div className="text-center">
+                                    <button onClick={() => setCalendarOpen(true)} className="inline-flex items-center text-sm font-bold text-transparent bg-gradient-to-r from-orange-600 to-red-500 bg-clip-text tracking-wide hover:from-orange-700 hover:to-red-600 transition-all duration-300 group">
+                                        VIEW CALENDAR & FAVORITES
+                                        <svg className="w-4 h-4 ml-2 text-orange-500 group-hobby:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-xl shadow-orange-200/20 border border-orange-100/30">
+                            <div className="flex justify-end items-start mb-4">
+                                <button><HeartIcon /></button>
+                            </div>
+                            <div className="mb-4">
+                                <p className="text-sm font-bold text-amber-800/80 mb-2">Today's Progress</p>
+                                <div className="w-full bg-orange-100 rounded-full h-1.5">
+                                    <div className="bg-orange-500 h-1.5 rounded-full transition-all duration-500" style={{width: `${progressPercentage}%`}}></div>
+                                </div>
+                            </div>
+                            <div className="space-y-3">
+                                {devotionalItems.map((item, index) => (
+                                    <div key={item.id} className="flex items-center justify-between p-3 bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg cursor-pointer hover:from-orange-100 hover:to-amber-100 transition-all duration-300 border border-orange-100/50" onClick={() => openJourney(index)}>
+                                        <div className="flex items-center space-x-4">
+                                            {item.icon}
+                                            <div>
+                                                <span className="font-semibold text-lg text-amber-900">{item.title}</span>
+                                                {item.subtitle && <p className="text-xs text-amber-700">{item.subtitle}</p>}
+                                            </div>
+                                        </div>
+                                        {item.completed && <OrangeTickIcon />}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="mt-6">
+                            <button onClick={() => setPanicFlowOpen(true)} className="w-full relative overflow-hidden text-white p-4 rounded-full shadow-lg shadow-orange-300/40 flex items-center justify-center transition-all duration-300 hover:shadow-xl hover:shadow-orange-400/50 hover:scale-105" style={{ backgroundImage: `url('https://i.pinimg.com/736x/2c/bf/92/2cbf920d7a1873d31043e72ccdda0c31.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+                                <LotusIcon />
+                                <div className="ml-3 text-left relative z-10">
+                                    <p className="font-bold tracking-wider drop-shadow-lg">PANIC BUTTON</p>
+                                    <p className="text-xs opacity-90 drop-shadow-lg">Instant peace in moments of struggle</p>
+                                </div>
+                            </button>
+                        </div>
+                    </main>
+
+                    <footer className="absolute bottom-0 left-0 right-0 bg-white/80 backdrop-blur-lg border-t border-orange-200/30 shadow-lg shadow-orange-100/20">
+                        <div className="flex justify-around items-center h-20">
+                            <div onClick={() => setGranthOpen(true)} className="flex flex-col items-center text-amber-700 cursor-pointer hover:text-orange-600 transition-colors"> <GranthNavIcon /> <span className="text-xs mt-1 font-medium">Granth</span> </div>
+                            <div onClick={() => setKathaOpen(true)} className="flex flex-col items-center text-amber-700 cursor-pointer hover:text-orange-600 transition-colors"> <KathaNavIcon /> <span className="text-xs mt-1 font-medium">Katha</span> </div>
+                            <div className="flex flex-col items-center text-orange-600 cursor-pointer"> <TodayNavIcon /> <span className="text-xs mt-1 font-bold">Today</span> </div>
+                            <div onClick={() => setSatsangOpen(true)} className="flex flex-col items-center text-amber-700 cursor-pointer hover:text-orange-600 transition-colors"> <SatsangNavIcon /> <span className="text-xs mt-1 font-medium">Satsang</span> </div>
+                            <div onClick={openRishiChat} className="flex flex-col items-center text-amber-700 cursor-pointer hover:text-orange-600 transition-colors"> <RishiNavIcon /> <span className="text-xs mt-1 font-medium">Rishi</span> </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        // --- Render the App ---
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
